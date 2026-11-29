@@ -1140,7 +1140,8 @@
       "time": "14:00",
       "venue": "Зал УлГУ",
       "league": "B",
-      "gameType": "regular"
+      "gameType": "regular",
+      "score": "55:58"
     }
   },
   {
@@ -1152,7 +1153,8 @@
       "time": "15:30",
       "venue": "Зал УлГУ",
       "league": "A",
-      "gameType": "regular"
+      "gameType": "regular",
+      "score": "67:43"
     }
   },
   {
@@ -1164,7 +1166,8 @@
       "time": "17:00",
       "venue": "Зал УлГУ",
       "league": "B",
-      "gameType": "regular"
+      "gameType": "regular",
+      "score": "45:77"
     }
   },
   {
@@ -1176,7 +1179,8 @@
       "time": "18:30",
       "venue": "Зал УлГУ",
       "league": "B",
-      "gameType": "regular"
+      "gameType": "regular",
+      "score": "39:62"
     }
   }
 ]
