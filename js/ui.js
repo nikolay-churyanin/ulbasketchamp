@@ -73,11 +73,25 @@ class BasketballUI {
 
         const games = this.dataManager.getGamesByTeam(team.name, league);
         const completedGames = games.filter(game => game.scoreHome !== null && game.scoreAway !== null);
+        const teamKey = this.dataManager.normalizeTeamName(team.name);
         const wins = completedGames.filter(game => {
-            const isHome = this.dataManager.normalizeTeamName(game.teamHome) === this.dataManager.normalizeTeamName(team.name);
+            const isHome = this.dataManager.normalizeTeamName(game.teamHome) === teamKey;
             return isHome ? game.scoreHome > game.scoreAway : game.scoreAway > game.scoreHome;
         }).length;
         const losses = completedGames.length - wins;
+        const scoringGames = completedGames.filter(game => {
+            if (game.gameType === 'playoff') return false;
+            return !((game.scoreHome === 20 && game.scoreAway === 0) || (game.scoreHome === 0 && game.scoreAway === 20));
+        });
+        let pointsFor = 0;
+        let pointsAgainst = 0;
+        scoringGames.forEach(game => {
+            const isHome = this.dataManager.normalizeTeamName(game.teamHome) === teamKey;
+            pointsFor += isHome ? game.scoreHome : game.scoreAway;
+            pointsAgainst += isHome ? game.scoreAway : game.scoreHome;
+        });
+        const avgFor = scoringGames.length ? (pointsFor / scoringGames.length).toFixed(1) : '—';
+        const avgAgainst = scoringGames.length ? (pointsAgainst / scoringGames.length).toFixed(1) : '—';
 
         const placeholderLogo = BasketballUtils.placeholderLogo;
         const gamesHtml = games.length > 0
@@ -107,6 +121,14 @@ class BasketballUI {
                         <div class="meta-item">
                             <span class="meta-label">Сыграно</span>
                             <span class="meta-value">${completedGames.length}</span>
+                        </div>
+                        <div class="meta-item" title="В среднем за игру, без технических побед 20:0">
+                            <span class="meta-label">Забивает</span>
+                            <span class="meta-value">${avgFor}</span>
+                        </div>
+                        <div class="meta-item" title="В среднем за игру, без технических побед 20:0">
+                            <span class="meta-label">Пропускает</span>
+                            <span class="meta-value">${avgAgainst}</span>
                         </div>
                     </div>
                 </div>
