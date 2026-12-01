@@ -14,8 +14,153 @@
     color: var(--navy);
 }
 
-.upcoming-games-section .matches-group:first-child {
+.gameday-lead {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.venue-archive {
+    margin-top: 18px;
+}
+
+.venue-archive-title {
+    margin: 0 0 8px;
+    color: var(--navy);
+    font-size: 1.05rem;
+}
+
+.past-day {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(22, 50, 79, 0.1);
+    border-radius: 14px;
+    background: rgba(22, 50, 79, 0.03);
+}
+
+.past-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.past-day-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.past-day-body {
+    margin-top: 10px;
+}
+
+.gameday-day {
+    margin-top: 18px;
+}
+
+.gameday-day:first-child {
     margin-top: 8px;
+}
+
+.gameday-day-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--navy);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.gameday-day-detail,
+.gameday-venue-meta {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.gameday-venue {
+    margin: 0 0 16px;
+    padding: 12px;
+    border: 1px solid rgba(22, 50, 79, 0.1);
+    border-radius: 14px;
+    background: rgba(22, 50, 79, 0.03);
+}
+
+.gameday-venue.is-live {
+    border-color: rgba(220, 53, 69, 0.35);
+}
+
+.gameday-venue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.gameday-venue-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.gameday-venue-meta {
+    display: flex;
+    gap: 8px;
+    margin: 2px 0 0;
+}
+
+.gameday-stream {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gameday-stream.is-live {
+    background: #dc3545;
+}
+
+.gameday-stream:hover {
+    filter: brightness(1.08);
+}
+
+.upcoming-games-section .match-card .match-time {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+@media (max-width: 640px) {
+    .gameday-venue-head,
+    .past-day-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 
 .no-upcoming-games {

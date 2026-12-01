@@ -448,6 +448,7 @@ class HomePage {
         this.updateHomeIntro();
         await this.renderLeagueOverview();
         await this.renderUpcomingGames();
+        this.renderPastGameDays();
         this.updateStats();
         this.updateSeasonNav();
     }
@@ -761,13 +762,88 @@ class HomePage {
         });
     }
 
+    localDateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    venueSortIndex(location) {
+        const order = ['Манеж УлГПУ', 'ФОК Фаворит', 'Зал УлГУ'];
+        const name = String(location || '').trim() || 'Зал не указан';
+        const index = order.indexOf(name);
+        return index === -1 ? order.length : index;
+    }
+
+    groupGamesByVenue(games) {
+        const groups = new Map();
+        games.forEach(game => {
+            const name = String(game.location || '').trim() || 'Зал не указан';
+            if (!groups.has(name)) groups.set(name, []);
+            groups.get(name).push(game);
+        });
+        return [...groups.entries()]
+            .sort((a, b) => {
+                const byVenue = this.venueSortIndex(a[0]) - this.venueSortIndex(b[0]);
+                if (byVenue !== 0) return byVenue;
+                return a[0].localeCompare(b[0], 'ru');
+            })
+            .map(([name, list]) => ({
+                name,
+                games: list.slice().sort((a, b) => a._fullDate - b._fullDate)
+            }));
+    }
+
+    formatClock(date) {
+        return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    venueTimeLabel(games) {
+        const times = games.map(game => this.formatClock(game._fullDate));
+        if (times.length < 2 || times[0] === times[times.length - 1]) return times[0] || '';
+        return `${times[0]}–${times[times.length - 1]}`;
+    }
+
+    isVenueSessionLive(games, now = new Date()) {
+        const starts = games
+            .map(game => game._fullDate)
+            .filter(date => date && !isNaN(date.getTime()))
+            .sort((a, b) => a - b);
+        if (!starts.length) return false;
+        const from = starts[0].getTime();
+        const until = starts[starts.length - 1].getTime() + this.dataManager.getMatchDurationMs();
+        const moment = now.getTime();
+        return moment >= from && moment <= until && games.some(game => !this.dataManager.isGameScored(game));
+    }
+
+    renderVenueStream(games, live, replay = false) {
+        const url = this.dataManager.getVenueStreamUrl(games[0]);
+        if (!url) return '';
+        const label = live ? 'Идёт трансляция' : (replay ? 'Смотреть запись' : 'Трансляция зала');
+        return `
+            <a class="gameday-stream${live ? ' is-live' : ''}" href="${this.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                ${label}
+            </a>
+        `;
+    }
+
+    escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
     async renderUpcomingGames() {
         const container = document.getElementById('upcoming-games');
         if (!container) return;
 
-        // Получаем ближайшие игры из всех лиг
         const allGames = this.dataManager.getAllGamesForDisplay();
-        
         const upcomingGames = allGames
             .filter(game => this.dataManager.isGameOnSchedule(game))
             .sort((a, b) => a._fullDate - b._fullDate);
@@ -782,44 +858,132 @@ class HomePage {
 
         if (section) section.hidden = false;
 
-        // Группируем игры по датам для заголовков
-        const gamesByDate = this.groupGamesByDate(upcomingGames);
-        const dates = Object.keys(gamesByDate).sort();
+        const gamesByDate = {};
+        upcomingGames.forEach(game => {
+            if (!game._fullDate || isNaN(game._fullDate.getTime())) return;
+            const key = this.localDateKey(game._fullDate);
+            if (!gamesByDate[key]) gamesByDate[key] = [];
+            gamesByDate[key].push(game);
+        });
 
-        let html = '';
-        
-        // Ограничиваем количество отображаемых дней
-        const maxDaysToShow = 5;
-        let daysShown = 0;
-        
-        for (const date of dates) {
-            if (daysShown >= maxDaysToShow) break;
-            
-            const dateGames = gamesByDate[date].sort((a, b) => a._fullDate - b._fullDate);
-            const dateObj = new Date(dateGames[0]._fullDate);
-            const dateStr = this.matchesRenderer.formatGroupDate(dateObj);
-            
-            html += `
-                <div class="matches-group">
-                    <h4 class="matches-group-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM16 2v4M8 2v4M3 10h18"/>
-                        </svg>
+        const now = new Date();
+        container.innerHTML = Object.keys(gamesByDate).sort().slice(0, 5).map(key => {
+            const dateGames = gamesByDate[key].sort((a, b) => a._fullDate - b._fullDate);
+            const dateStr = this.matchesRenderer.formatGroupDate(dateGames[0]._fullDate);
+            const venues = this.groupGamesByVenue(dateGames);
+            return `
+                <div class="gameday-day">
+                    <h3 class="gameday-day-title">
                         ${dateStr}
-                        <span class="matches-group-subtitle">${dateGames.length} ${this.matchesRenderer.getPluralForm(dateGames.length)}</span>
-                    </h4>
-                    <div class="matches-grid">
-                        ${dateGames.map(game => this.matchesRenderer.renderMatchCard(game, game.league, 'schedule', { showLeague: true })).join('')}
-                    </div>
+                        <span class="gameday-day-detail">${dateGames.length} ${this.matchesRenderer.getPluralForm(dateGames.length)}</span>
+                    </h3>
+                    ${venues.map(venue => {
+                        const live = this.isVenueSessionLive(venue.games, now);
+                        const timeLabel = this.venueTimeLabel(venue.games);
+                        return `
+                            <section class="gameday-venue${live ? ' is-live' : ''}">
+                                <div class="gameday-venue-head">
+                                    <div class="gameday-venue-copy">
+                                        <h4 class="gameday-venue-title">${this.escapeHtml(venue.name)}</h4>
+                                        <p class="gameday-venue-meta">
+                                            ${timeLabel}
+                                            <span>${venue.games.length} ${this.matchesRenderer.getPluralForm(venue.games.length)}</span>
+                                        </p>
+                                    </div>
+                                    ${this.renderVenueStream(venue.games, live)}
+                                </div>
+                                <div class="matches-grid">
+                                    ${venue.games.map(game => this.matchesRenderer.renderMatchCard(game, game.league, 'schedule', {
+                                        showLeague: true,
+                                        timeOnly: true,
+                                        hideLocation: true,
+                                        hideStream: true
+                                    })).join('')}
+                                </div>
+                            </section>
+                        `;
+                    }).join('')}
                 </div>
             `;
-            
-            daysShown++;
+        }).join('');
+
+        this.setupUpcomingMatchClickHandlers();
+    }
+
+    renderPastGameDays() {
+        const section = document.getElementById('past-gamedays');
+        const container = document.getElementById('past-gamedays-list');
+        if (!section || !container) return;
+
+        const scored = this.dataManager.getAllGamesForDisplay()
+            .filter(game => this.dataManager.isGameScored(game) && game._fullDate && !isNaN(game._fullDate.getTime()));
+        const byVenue = new Map();
+        scored.forEach(game => {
+            const venue = String(game.location || '').trim() || 'Зал не указан';
+            const day = this.localDateKey(game._fullDate);
+            if (!byVenue.has(venue)) byVenue.set(venue, new Map());
+            const days = byVenue.get(venue);
+            if (!days.has(day)) days.set(day, []);
+            days.get(day).push(game);
+        });
+
+        const venues = [...byVenue.entries()].sort((a, b) => {
+            const byVenue = this.venueSortIndex(a[0]) - this.venueSortIndex(b[0]);
+            if (byVenue !== 0) return byVenue;
+            return a[0].localeCompare(b[0], 'ru');
+        });
+
+        if (!venues.length) {
+            section.hidden = true;
+            container.innerHTML = '';
+            return;
         }
 
-        container.innerHTML = html;
+        section.hidden = false;
+        container.innerHTML = venues.map(([venue, days]) => {
+            const dayKeys = [...days.keys()].sort().reverse();
+            return `
+                <section class="venue-archive">
+                    <h3 class="venue-archive-title">${this.escapeHtml(venue)}</h3>
+                    ${dayKeys.map((key, index) => {
+                        const games = days.get(key).slice().sort((a, b) => a._fullDate - b._fullDate);
+                        const open = index === 0;
+                        const dateStr = this.matchesRenderer.formatGroupDate(games[0]._fullDate);
+                        return `
+                            <div class="past-day">
+                                <div class="past-day-head">
+                                    <button type="button" class="past-day-toggle" aria-expanded="${open ? 'true' : 'false'}">
+                                        <span>${dateStr}</span>
+                                        <span class="gameday-venue-meta">${this.venueTimeLabel(games)} · ${games.length} ${this.matchesRenderer.getPluralForm(games.length)}</span>
+                                    </button>
+                                    ${this.renderVenueStream(games, false, true)}
+                                </div>
+                                <div class="past-day-body" ${open ? '' : 'hidden'}>
+                                    <div class="matches-grid">
+                                        ${games.map(game => this.matchesRenderer.renderMatchCard(game, game.league, 'results', {
+                                            showLeague: true,
+                                            timeOnly: true,
+                                            hideLocation: true,
+                                            hideStream: true
+                                        })).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </section>
+            `;
+        }).join('');
 
-        // Добавляем обработчики для кликов по карточкам
+        container.querySelectorAll('.past-day-toggle').forEach(button => {
+            button.addEventListener('click', () => {
+                const day = button.closest('.past-day');
+                const body = day.querySelector('.past-day-body');
+                const willOpen = body.hidden;
+                body.hidden = !willOpen;
+                button.setAttribute('aria-expanded', String(willOpen));
+            });
+        });
         this.setupUpcomingMatchClickHandlers();
     }
 
@@ -1357,7 +1521,9 @@ class HomePage {
 
     // Также обновляем setupUpcomingMatchClickHandlers для главной страницы
     setupUpcomingMatchClickHandlers() {
-        document.querySelectorAll('#upcoming-games .match-card').forEach(card => {
+        document.querySelectorAll('#upcoming-games .match-card, #past-gamedays .match-card').forEach(card => {
+            if (card.dataset.bound === '1') return;
+            card.dataset.bound = '1';
             card.addEventListener('click', (e) => {
                 if (e.target.closest('a')) return;
                 const gameId = card.dataset.gameId;

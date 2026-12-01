@@ -635,22 +635,63 @@ class BasketballData {
         return { slug: match[1], oid: match[2], id: match[3] };
     }
 
-    getGameStreamUrl(game) {
-        const raw = String(game?.stream || game?.match_info?.stream || '').trim();
-        if (!raw) return '';
+    streamRawToUrl(raw) {
+        const value = String(raw || '').trim();
+        if (!value) return '';
 
-        const vk = this.parseVkStream(raw);
+        const vk = this.parseVkStream(value);
         if (vk) {
             return `https://vkvideo.ru/${vk.slug}`;
         }
 
         try {
-            const parsed = new URL(raw);
+            const parsed = new URL(value);
             if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
             return parsed.href;
         } catch (error) {
             return '';
         }
+    }
+
+    getGameStreamUrl(game) {
+        return this.streamRawToUrl(game?.stream || game?.match_info?.stream);
+    }
+
+    getVenueStreamRaw(game) {
+        const date = game?.date || game?.match_info?.date;
+        const venue = String(game?.location || game?.match_info?.venue || '').trim();
+        const own = String(game?.stream || game?.match_info?.stream || '').trim();
+        if (!date || !venue) return own;
+
+        const withStream = this.games
+            .filter(item => item.date === date && String(item.location || '').trim() === venue)
+            .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')))
+            .find(item => String(item.stream || '').trim());
+
+        return String(withStream?.stream || own).trim();
+    }
+
+    getVenueStreamUrl(game) {
+        const url = this.streamRawToUrl(this.getVenueStreamRaw(game));
+        if (!url) return '';
+        try {
+            const parsed = new URL(url);
+            parsed.searchParams.delete('t');
+            parsed.searchParams.delete('list');
+            parsed.search = parsed.searchParams.toString() ? `?${parsed.searchParams}` : '';
+            return parsed.href;
+        } catch (error) {
+            return url;
+        }
+    }
+
+    countVenueDayGames(game) {
+        const date = game?.date || game?.match_info?.date;
+        const venue = String(game?.location || game?.match_info?.venue || '').trim();
+        if (!date || !venue) return 1;
+        return this.games.filter(item =>
+            item.date === date && String(item.location || '').trim() === venue
+        ).length;
     }
 
     hasGameScore(game) {

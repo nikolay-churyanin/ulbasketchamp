@@ -212,11 +212,15 @@ class MatchesRenderer {
     }
 
     renderStreamAction(game) {
-        const url = this.dataManager.getGameStreamUrl(game);
+        const ownUrl = this.dataManager.getGameStreamUrl(game);
+        const sharedHall = this.dataManager.countVenueDayGames(game) > 1;
+        const url = ownUrl || (sharedHall ? this.dataManager.getVenueStreamUrl(game) : '');
         if (!url) return '';
         const isReplay = this.dataManager.isGameScored(game) ||
             (game._fullDate && !this.dataManager.isGameOnSchedule(game));
-        const label = isReplay ? 'Смотреть запись' : 'Смотреть трансляцию';
+        const label = !ownUrl && sharedHall
+            ? (isReplay ? 'Запись трансляции зала' : 'Трансляция зала')
+            : (isReplay ? 'Смотреть запись' : 'Смотреть трансляцию');
         return `
             <a class="match-video-action" href="${this.escapeAttr(url)}" target="_blank" rel="noopener noreferrer">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -233,6 +237,9 @@ class MatchesRenderer {
         const isFinished = type === 'results';
         const isUpcoming = type === 'schedule';
         const showLeague = Boolean(options.showLeague);
+        const timeOnly = Boolean(options.timeOnly);
+        const hideLocation = Boolean(options.hideLocation);
+        const hideStream = Boolean(options.hideStream);
         
         const gameDate = new Date(game._fullDate);
         const homeLogo = this.getTeamLogo(game.teamHome, league);
@@ -297,6 +304,7 @@ class MatchesRenderer {
             <div class="match-card" data-game-id="${game.id}" data-league="${league}">
                 <div class="match-header">
                     <div class="match-date-time">
+                        ${timeOnly ? '' : `
                         <div class="match-date">
                             ${gameDate.toLocaleDateString('ru-RU', {
                                 weekday: 'short',
@@ -304,6 +312,7 @@ class MatchesRenderer {
                                 month: 'short'
                             })}
                         </div>
+                        `}
                         <div class="match-time">
                             ${gameDate.toLocaleTimeString('ru-RU', {
                                 hour: '2-digit',
@@ -314,7 +323,7 @@ class MatchesRenderer {
                     <div class="match-header-actions">
                         ${leagueBadge}
                         ${statusBadge}
-                        ${this.renderStreamLink(game)}
+                        ${hideStream ? '' : this.renderStreamLink(game)}
                     </div>
                 </div>
                 
@@ -351,7 +360,7 @@ class MatchesRenderer {
                     </div>
                     
                     <!-- Место проведения -->
-                    ${game.location ? `
+                    ${game.location && !hideLocation ? `
                         <div class="match-location">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
