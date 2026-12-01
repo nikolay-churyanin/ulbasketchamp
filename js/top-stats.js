@@ -492,81 +492,21 @@ class TopStatsManager {
                 emoji: '💪',
                 color: '#6f42c1',
                 data: stats.biggestWin,
-                unit: '',
-                valueKey: 'diff',
-                type: 'game',
-                customDisplay: (item) => {
-                    return `
-                        <div class="match-teams-display">
-                            <div class="match-teams-row winner">
-                                <span class="match-team">${item.winner}</span>
-                                <span class="match-score">${item.winnerScore}</span>
-                            </div>
-                            <div class="match-teams-row loser">
-                                <span class="match-team">${item.loser}</span>
-                                <span class="match-score">${item.loserScore}</span>
-                            </div>
-                            <div class="match-total">Разница: +${item.diff}</div>
-                        </div>
-                    `;
-                },
-                listDisplay: (item) => {
-                    return `${item.winner} ${item.winnerScore} - ${item.loserScore} ${item.loser} (+${item.diff})`;
-                }
+                type: 'game'
             },
             {
                 title: 'Результативные матчи',
                 emoji: '🎯',
                 color: '#fd7e14',
                 data: stats.highestScoring,
-                unit: '',
-                valueKey: 'total',
-                type: 'game',
-                customDisplay: (item) => {
-                    return `
-                        <div class="match-teams-display">
-                            <div class="match-teams-row">
-                                <span class="match-team">${item.homeTeam}</span>
-                                <span class="match-score">${item.homeScore}</span>
-                            </div>
-                            <div class="match-teams-row">
-                                <span class="match-team">${item.awayTeam}</span>
-                                <span class="match-score">${item.awayScore}</span>
-                            </div>
-                            <div class="match-total">Всего: ${item.total} очков</div>
-                        </div>
-                    `;
-                },
-                listDisplay: (item) => {
-                    return `${item.homeTeam} ${item.homeScore} - ${item.awayScore} ${item.awayTeam} (${item.total} очков)`;
-                }
+                type: 'game'
             },
             {
                 title: 'Сухая защита',
                 emoji: '🔒',
                 color: '#17a2b8',
                 data: stats.bestSingleDefense,
-                unit: '',
-                valueKey: 'conceded',
-                type: 'game',
-                customDisplay: (item) => {
-                    return `
-                        <div class="match-teams-display">
-                            <div class="match-teams-row defender">
-                                <span class="match-team">${item.defender}</span>
-                                <span class="match-score">${item.defenderScore}</span>
-                            </div>
-                            <div class="match-teams-row opponent">
-                                <span class="match-team">${item.opponent}</span>
-                                <span class="match-score">${item.opponentScore}</span>
-                            </div>
-                            <div class="match-total">Пропущено: ${item.conceded}</div>
-                        </div>
-                    `;
-                },
-                listDisplay: (item) => {
-                    return `${item.defender} ${item.defenderScore} - ${item.opponentScore} ${item.opponent} (проп. ${item.conceded})`;
-                }
+                type: 'game'
             }
         ];
 
@@ -619,13 +559,7 @@ class TopStatsManager {
                 <div class="top-teams-list">
                     ${card.data.slice(1).map(item => {
                         if (card.type === 'game') {
-                            return `
-                                <div class="top-list-item game-list-item" 
-                                     data-game='${this.escapeJson(JSON.stringify(item))}'
-                                     data-league="${item.league}">
-                                    <span class="list-item-name game-name">${card.listDisplay ? card.listDisplay(item) : item.displayValue}</span>
-                                </div>
-                            `;
+                            return this.renderGameListItem(item);
                         } else {
                             const teamLogo = BasketballUtils.resolveTeamLogo(item.team && item.team.logo);
                             
@@ -673,11 +607,80 @@ class TopStatsManager {
         `;
     }
 
-    // Рендер топ игры
-    renderTopGame(item, card) {
+    logoSrc(team) {
+        return BasketballUtils.resolveTeamLogo(team && team.logo);
+    }
+
+    escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    gameSides(item) {
+        if (item.winner) {
+            return {
+                left: { name: item.winner, team: item.winnerTeam },
+                right: { name: item.loser, team: item.loserTeam },
+                score: `${item.winnerScore}:${item.loserScore}`,
+                metric: `+${item.diff}`
+            };
+        }
+        if (item.defender) {
+            return {
+                left: { name: item.defender, team: item.defenderTeam },
+                right: { name: item.opponent, team: item.opponentTeam },
+                score: `${item.defenderScore}:${item.opponentScore}`,
+                metric: `${item.conceded} проп.`
+            };
+        }
+        return {
+            left: { name: item.homeTeam, team: item.homeTeamObj },
+            right: { name: item.awayTeam, team: item.awayTeamObj },
+            score: `${item.homeScore}:${item.awayScore}`,
+            metric: `${item.total} очк.`
+        };
+    }
+
+    renderMatchSide(side) {
+        const name = this.escapeHtml(side.name);
+        return `
+            <div class="top-match-side">
+                <img src="${this.logoSrc(side.team)}" alt="" class="top-team-logo" onerror="this.onImageError(this)">
+                <span class="top-match-name">${name}</span>
+            </div>
+        `;
+    }
+
+    renderTopGame(item) {
+        const sides = this.gameSides(item);
         return `
             <div class="top-game" data-game='${this.escapeJson(JSON.stringify(item))}' data-league="${item.league}">
-                ${card.customDisplay ? card.customDisplay(item) : item.displayValue}
+                <div class="top-match">
+                    ${this.renderMatchSide(sides.left)}
+                    <div class="top-match-score">
+                        <strong>${sides.score}</strong>
+                        <span>${sides.metric}</span>
+                    </div>
+                    ${this.renderMatchSide(sides.right)}
+                </div>
+            </div>
+        `;
+    }
+
+    renderGameListItem(item) {
+        const sides = this.gameSides(item);
+        return `
+            <div class="top-list-item game-list-item" data-game='${this.escapeJson(JSON.stringify(item))}' data-league="${item.league}">
+                <span class="game-list-logos">
+                    <img src="${this.logoSrc(sides.left.team)}" alt="" class="list-item-logo" onerror="this.onImageError(this)">
+                    <img src="${this.logoSrc(sides.right.team)}" alt="" class="list-item-logo" onerror="this.onImageError(this)">
+                </span>
+                <span class="list-item-name">${this.escapeHtml(sides.left.name)} — ${this.escapeHtml(sides.right.name)}</span>
+                <span class="game-list-score">${sides.score}</span>
+                <span class="list-item-value">${sides.metric}</span>
             </div>
         `;
     }
@@ -804,8 +807,8 @@ class TopStatsManager {
         data.forEach((item, index) => {
             const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
             
-            // Определяем, это команда или игра
-            if (item.teamName && !item.homeTeam) {
+            const isGame = Boolean(item.winner || item.defender || item.homeTeam);
+            if (!isGame && item.teamName) {
                 // Это команда
                 const teamLogo = BasketballUtils.resolveTeamLogo(item.team && item.team.logo);
                 
@@ -827,21 +830,20 @@ class TopStatsManager {
                     </div>
                 `;
             } else {
-                // Это игра
-                const gameDisplay = item.details || `${item.homeTeam || item.winner || item.defender} - ${item.awayTeam || item.loser || item.opponent}`;
-                
+                const sides = this.gameSides(item);
+                const dateText = item.date ? new Date(item.date).toLocaleDateString('ru-RU') : '';
                 html += `
                     <div class="top-stats-detail-item game-detail-item" data-game='${this.escapeJson(JSON.stringify(item))}' data-league="${item.league}">
                         <span class="detail-rank">${medal}</span>
+                        <span class="game-list-logos">
+                            <img src="${this.logoSrc(sides.left.team)}" alt="" class="detail-item-logo" onerror="this.onImageError(this)">
+                            <img src="${this.logoSrc(sides.right.team)}" alt="" class="detail-item-logo" onerror="this.onImageError(this)">
+                        </span>
                         <div class="detail-item-info game-info">
-                            <div class="detail-item-name">${gameDisplay}</div>
-                            <div class="detail-item-meta">${item.date ? new Date(item.date).toLocaleDateString('ru-RU') : ''}</div>
+                            <div class="detail-item-name">${this.escapeHtml(sides.left.name)} — ${this.escapeHtml(sides.right.name)}</div>
+                            <div class="detail-item-meta">${sides.score}${dateText ? ` · ${dateText}` : ''}</div>
                         </div>
-                        <div class="detail-item-value">
-                            ${item.total ? item.total + ' очков' : ''}
-                            ${item.diff ? '+' + item.diff : ''}
-                            ${item.conceded ? item.conceded + ' проп' : ''}
-                        </div>
+                        <div class="detail-item-value">${sides.metric}</div>
                     </div>
                 `;
             }

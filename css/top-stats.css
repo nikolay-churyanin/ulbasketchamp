@@ -187,6 +187,53 @@
     display: block;
 }
 
+.top-match {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+.top-match-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    text-align: center;
+}
+
+.top-match-name {
+    width: 100%;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.top-match-score {
+    text-align: center;
+    min-width: 64px;
+}
+
+.top-match-score strong {
+    display: block;
+    color: var(--navy);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.top-match-score span {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
 .top-team:hover,
 .top-game:hover {
     background: #ebe7df;
@@ -231,62 +278,27 @@
     color: var(--muted);
 }
 
-.match-teams-display {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.match-teams-row {
-    display: flex;
+.game-list-logos {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.game-list-logos .list-item-logo + .list-item-logo,
+.game-list-logos .detail-item-logo + .detail-item-logo {
+    margin-left: -8px;
+}
+
+.game-list-item {
     gap: 8px;
-    padding: 4px 0;
 }
 
-.match-teams-row.winner .match-team,
-.match-teams-row.defender .match-team {
-    font-weight: 700;
+.game-list-score {
     color: var(--navy);
-}
-
-.match-team {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink);
-    min-width: 0;
-}
-
-.top-game .match-team {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-}
-
-.match-team:before {
-    content: none;
-}
-
-.match-score {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--navy);
+    font-size: 0.92rem;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
-}
-
-.match-total {
-    margin-top: 6px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--muted);
-    text-align: left;
-}
-
-.match-total:before {
-    content: none;
+    white-space: nowrap;
 }
 
 .top-teams-list {
@@ -332,12 +344,6 @@
     min-width: 0;
 }
 
-.list-item-name.game-name {
-    font-size: 0.82rem;
-    font-weight: 500;
-    white-space: normal;
-    line-height: 1.35;
-}
 
 .list-item-value {
     font-weight: 600;
