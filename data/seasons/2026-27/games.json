@@ -1182,5 +1182,101 @@
       "gameType": "regular",
       "score": "39:62"
     }
+  },
+  {
+    "id": "game_093",
+    "match_info": {
+      "team_a": "Атом",
+      "team_b": "УлГПУ",
+      "date": "2026-12-06",
+      "time": "11:00",
+      "venue": "Манеж УлГПУ",
+      "league": "B",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_094",
+    "match_info": {
+      "team_a": "УлГПУ",
+      "team_b": "Ульяночка",
+      "date": "2026-12-06",
+      "time": "12:30",
+      "venue": "Манеж УлГПУ",
+      "league": "F",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_095",
+    "match_info": {
+      "team_a": "Спарта",
+      "team_b": "Цементник-Марбакс",
+      "date": "2026-12-06",
+      "time": "14:00",
+      "venue": "Манеж УлГПУ",
+      "league": "A",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_096",
+    "match_info": {
+      "team_a": "УСУТ-УлГПУ",
+      "team_b": "БК Петровск",
+      "date": "2026-12-06",
+      "time": "15:30",
+      "venue": "Манеж УлГПУ",
+      "league": "A",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_097",
+    "match_info": {
+      "team_a": "Север",
+      "team_b": "УМЗ-Авангард",
+      "date": "2026-12-06",
+      "time": "14:00",
+      "venue": "Зал УлГУ",
+      "league": "B",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_098",
+    "match_info": {
+      "team_a": "Дельта - УИГА (Ф)",
+      "team_b": "Цемрос (Ф)",
+      "date": "2026-12-06",
+      "time": "15:30",
+      "venue": "Зал УлГУ",
+      "league": "B",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_099",
+    "match_info": {
+      "team_a": "Дельта - УИГА",
+      "team_b": "Цемрос",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "venue": "Зал УлГУ",
+      "league": "A",
+      "gameType": "regular"
+    }
+  },
+  {
+    "id": "game_100",
+    "match_info": {
+      "team_a": "Триумф",
+      "team_b": "УСУТ",
+      "date": "2026-12-06",
+      "time": "18:30",
+      "venue": "Зал УлГУ",
+      "league": "A",
+      "gameType": "regular"
+    }
   }
 ]
