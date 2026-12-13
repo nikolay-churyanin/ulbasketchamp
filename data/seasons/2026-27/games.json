@@ -1365,7 +1365,8 @@
       "venue": "ФОК Фаворит",
       "league": "B",
       "gameType": "regular",
-      "stream": "https://vkvideo.ru/video-214017844_456240020"
+      "stream": "https://vkvideo.ru/video-214017844_456240020",
+      "score": "86:56"
     }
   },
   {
@@ -1377,7 +1378,8 @@
       "time": "12:00",
       "venue": "ФОК Фаворит",
       "league": "B",
-      "gameType": "regular"
+      "gameType": "regular",
+      "score": "82:43"
     }
   },
   {
@@ -1389,7 +1391,8 @@
       "time": "13:30",
       "venue": "ФОК Фаворит",
       "league": "A",
-      "gameType": "regular"
+      "gameType": "regular",
+      "score": "82:44"
     }
   },
   {
